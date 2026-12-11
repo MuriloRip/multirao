@@ -5,3 +5,7 @@ dist/
 *.db-journal
 .DS_Store
 coverage/
+# Ícones PNG gerados localmente (scripts/gen-icons.py) — o push pelo
+# GitHub não aceita arquivos binários; o manifest usa icon.svg.
+client/public/icon-192.png
+client/public/icon-512.png

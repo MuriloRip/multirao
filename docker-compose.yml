@@ -1,9 +1,17 @@
+# Mutirão — docker compose (grátis, local).
+#   docker compose up --build
+# O banco SQLite fica no volume mutirao-data, então os dados sobrevivem
+# a reinícios do container. Para trocar o segredo, crie um arquivo .env
+# na raiz com JWT_SECRET=um-valor-longo-e-aleatorio (nunca commite o .env).
 services:
   mutirao:
     build: .
+    restart: unless-stopped
     ports:
       - "3001:3001"
     environment:
+      PORT: 3001
+      DATABASE_PATH: /data/mutirao.db
       JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-por-um-valor-longo-e-aleatorio}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_API_BASE_URL: ${AI_API_BASE_URL:-https://api.openai.com/v1}

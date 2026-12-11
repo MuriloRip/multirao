@@ -1,7 +1,11 @@
 // Mutirão — cliente da API do backend (Fastify + SQLite).
-// Base configurável via VITE_API_URL; padrão http://localhost:3001.
-export const API_URL =
-  (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3001";
+// Padrão: base relativa (""), ou seja, a API é chamada no mesmo endereço
+// do app — funciona no PC e no celular na mesma rede, sem hardcode de
+// localhost. Para apontar para outro servidor, defina VITE_API_URL
+// (ex.: VITE_API_URL=http://192.168.0.10:3001). Barra final é removida.
+export const API_URL = (
+  (import.meta.env.VITE_API_URL as string | undefined) ?? ""
+).replace(/\/$/, "");
 
 export interface User {
   id: number;

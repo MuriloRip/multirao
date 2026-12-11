@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+*.db
+*.db-journal
+coverage
+.git
+client/public/icon-192.png
+client/public/icon-512.png

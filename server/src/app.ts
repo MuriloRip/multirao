@@ -1,10 +1,41 @@
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
+import fastifyStatic from "@fastify/static";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { createDb, seed, audit, type UserRow } from "./db.js";
 import { aiDraft } from "./ai.js";
+
+/** Pasta do frontend compilado (client/dist). `CLIENT_DIST` tem prioridade. */
+export function clientDistDir(): string | null {
+  const candidates = [
+    process.env.CLIENT_DIST,
+    join(dirname(fileURLToPath(import.meta.url)), "..", "..", "client", "dist"),
+  ].filter((c): c is string => Boolean(c));
+  for (const c of candidates) if (existsSync(join(c, "index.html"))) return c;
+  return null;
+}
+
+/**
+ * Serve o frontend compilado na mesma porta da API (produção, um só
+ * endereço). Retorna false quando client/dist ainda não foi construído —
+ * nesse caso só a API fica no ar. Rotas /api desconhecidas devolvem JSON
+ * 404; qualquer outra rota devolve index.html (fallback da SPA).
+ */
+export async function registerFrontend(app: FastifyInstance): Promise<boolean> {
+  const root = clientDistDir();
+  if (!root) return false;
+  await app.register(fastifyStatic, { root, prefix: "/", wildcard: false });
+  app.setNotFoundHandler((req, reply) => {
+    if (req.url.startsWith("/api")) return reply.status(404).send({ error: "Rota não encontrada" });
+    return reply.sendFile("index.html");
+  });
+  return true;
+}
 
 const JWT_SECRET = process.env.JWT_SECRET ?? "dev-secret-troque-em-producao";
 const AI_CALLS_PER_MINUTE = Number(process.env.AI_MAX_CALLS_PER_MINUTE ?? 10);
