@@ -1,0 +1,14 @@
+services:
+  mutirao:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-troque-este-segredo-por-um-valor-longo-e-aleatorio}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_API_BASE_URL: ${AI_API_BASE_URL:-https://api.openai.com/v1}
+      AI_MODEL: ${AI_MODEL:-gpt-4o-mini}
+    volumes:
+      - mutirao-data:/data
+volumes:
+  mutirao-data:
